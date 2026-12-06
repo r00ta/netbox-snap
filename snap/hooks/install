@@ -18,7 +18,7 @@ mkdir -p \
     "$SNAP_COMMON/static" \
     "$CONFIG_DIR"
 
-# Set default snap configuration (users override with `snap set netbox ...`)
+# Set default snap configuration (users override with `snap set community-netbox ...`)
 snapctl set db.host=localhost   db.port=5432 \
             db.name=netbox      db.user=netbox      db.password="" \
             redis.host=localhost redis.port=6379      redis.password="" \

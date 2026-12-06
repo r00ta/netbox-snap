@@ -12,13 +12,18 @@ can use your existing infrastructure.
 ## Prerequisites
 
 NetBox needs a PostgreSQL database and a Redis server. Install them any
-way you like (system packages, Docker, managed service, etc.):
+way you like (system packages, Docker, managed service, etc.).
+
+> The Quick Start below uses the known password `netbox` for a single-host
+> test only. Use a unique password in both PostgreSQL and Snap settings for
+> production or any database reachable by untrusted hosts.
 
 ```bash
 sudo apt install postgresql redis-server
 
-sudo -u postgres createuser --superuser netbox
-sudo -u postgres createdb -O netbox netbox
+sudo -u postgres createuser netbox
+sudo -u postgres psql -c "ALTER ROLE netbox WITH PASSWORD 'netbox';"
+sudo -u postgres createdb --owner=netbox netbox
 ```
 
 ## Quick Start
@@ -26,12 +31,25 @@ sudo -u postgres createdb -O netbox netbox
 ```bash
 sudo snap install community-netbox
 
+# Quick Start uses the PostgreSQL test password `netbox`.
 sudo snap set community-netbox db.host=localhost db.port=5432 \
-  db.name=netbox db.user=netbox db.password=""
+  db.name=netbox db.user=netbox db.password=netbox
 sudo snap set community-netbox redis.host=localhost redis.port=6379
 
 sudo snap restart community-netbox
+```
 
+On first startup, NetBox applies database migrations and collects static
+files before it can serve requests. Follow the web service log and wait for
+`NetBox initialization complete.` before creating the administrator:
+
+```bash
+sudo snap logs -f community-netbox.netbox-web
+```
+
+Stop following the log with `Ctrl+C` after the completion message, then run:
+
+```bash
 sudo community-netbox.manage createsuperuser
 ```
 
@@ -49,7 +67,11 @@ All settings are exposed via `snap set` / `snap get`:
 | `db.port`     | `5432`      | PostgreSQL port       |
 | `db.name`     | `netbox`    | Database name         |
 | `db.user`     | `netbox`    | Database user         |
-| `db.password` | *(empty)*   | Database password     |
+| `db.password` | *(empty)*   | PostgreSQL password for `db.user` |
+
+> The snap default is empty. When PostgreSQL requires password authentication,
+> set this to the role's password; the Quick Start's `netbox` value is for
+> single-host testing only.
 
 ### Cache & Queue (Redis)
 
@@ -85,7 +107,7 @@ The full NetBox configuration file is at:
 Edit it to change `ALLOWED_HOSTS`, authentication backends, email, plugins,
 or any other [NetBox setting](https://docs.netbox.dev/en/stable/configuration/).
 
-> **Note:** Running `snap set netbox …` regenerates this file. If you need
+> **Note:** Running `snap set community-netbox …` regenerates this file. If you need
 > persistent hand-edits, make your changes *after* the last `snap set` call,
 > or manage the file entirely yourself.
 
@@ -134,7 +156,7 @@ sudo snap stop community-netbox.netbox-rqworker         # Stop worker
 
 ```bash
 sudo snap install snapcraft --classic
-cd community-netbox/
+cd netbox-snap/
 snapcraft
 sudo snap install community-netbox_*.snap --dangerous
 ```

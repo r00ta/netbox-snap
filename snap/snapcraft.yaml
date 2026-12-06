@@ -14,18 +14,23 @@ description: |
 
     sudo apt install postgresql redis-server
 
-    sudo -u postgres createuser --superuser netbox
-    sudo -u postgres createdb -O netbox netbox
+    # Local testing only: replace this known password for production.
+    sudo -u postgres createuser netbox
+    sudo -u postgres psql -c "ALTER ROLE netbox WITH PASSWORD 'netbox';"
+    sudo -u postgres createdb --owner=netbox netbox
 
-    sudo snap set netbox db.host=localhost db.port=5432 \
-      db.name=netbox db.user=netbox db.password=""
-    sudo snap set netbox redis.host=localhost redis.port=6379
+    sudo snap install community-netbox
+    sudo snap set community-netbox db.host=localhost db.port=5432 \
+      db.name=netbox db.user=netbox db.password=netbox
+    sudo snap set community-netbox redis.host=localhost redis.port=6379
 
-    sudo netbox.manage createsuperuser
+    sudo snap restart community-netbox
+    # Wait for "NetBox initialization complete" in the web service logs.
+    sudo community-netbox.manage createsuperuser
 
     # Open http://localhost:8080
 
-  All settings are available via `snap get netbox`.
+  All settings are available via `snap get community-netbox`.
 license: Apache-2.0
 website: https://netboxlabs.com/products/netbox/
 source-code: https://github.com/netbox-community/netbox

@@ -55,6 +55,9 @@ import secrets, string
 print(''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(60)))
 ")
 
+DB_PASSWORD_PY=$("$NETBOX_VENV/bin/python3" -c 'import sys; print(repr(sys.argv[1]))' "$NETBOX_DB_PASSWORD")
+REDIS_PASSWORD_PY=$("$NETBOX_VENV/bin/python3" -c 'import sys; print(repr(sys.argv[1]))' "$NETBOX_REDIS_PASSWORD")
+
     cat > "$NETBOX_CONFIG_FILE" <<PYEOF
 #
 # NetBox snap auto-generated configuration
@@ -67,7 +70,7 @@ DATABASE = {
     'ENGINE': 'django.db.backends.postgresql',
     'NAME': '${NETBOX_DB_NAME}',
     'USER': '${NETBOX_DB_USER}',
-    'PASSWORD': '${NETBOX_DB_PASSWORD}',
+    'PASSWORD': ${DB_PASSWORD_PY},
     'HOST': '${NETBOX_DB_HOST}',
     'PORT': ${NETBOX_DB_PORT},
     'CONN_MAX_AGE': 300,
@@ -78,7 +81,7 @@ REDIS = {
         'HOST': '${NETBOX_REDIS_HOST}',
         'PORT': ${NETBOX_REDIS_PORT},
         'USERNAME': '',
-        'PASSWORD': '${NETBOX_REDIS_PASSWORD}',
+        'PASSWORD': ${REDIS_PASSWORD_PY},
         'DATABASE': 0,
         'SSL': False,
     },
@@ -86,7 +89,7 @@ REDIS = {
         'HOST': '${NETBOX_REDIS_HOST}',
         'PORT': ${NETBOX_REDIS_PORT},
         'USERNAME': '',
-        'PASSWORD': '${NETBOX_REDIS_PASSWORD}',
+        'PASSWORD': ${REDIS_PASSWORD_PY},
         'DATABASE': 1,
         'SSL': False,
     },
@@ -128,7 +131,7 @@ if [ ! -f "$INIT_MARKER" ]; then
     echo "  NetBox has been initialized successfully!"
     echo ""
     echo "  Create an admin user by running:"
-    echo "    sudo netbox.manage createsuperuser"
+    echo "    sudo community-netbox.manage createsuperuser"
     echo ""
     echo "  Then access the web UI at:"
     echo "    http://localhost:${NETBOX_HTTP_PORT}"
